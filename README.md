@@ -30,3 +30,10 @@ Most rate-limit libraries bundle a storage backend, a middleware adapter, or a d
 ## Edge case
 
 `tryRemove` always refills the bucket *before* deciding, so back-to-back calls reflect the current logical time, not a stale snapshot. If the injected clock moves backwards, the refill step is a no-op — tokens are never drained by a negative time delta.
+
+## Performance
+
+The window keeps a bounded buffer, so `push` is constant time and memory does not
+grow with the length of the stream. `peak` and `trough` are linear in the window
+size, which is the trade that keeps `push` cheap.
+
